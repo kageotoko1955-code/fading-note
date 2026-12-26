@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>40秒で消えるノート</title>
-<meta name="description" content="Black note app: white Apple Pencil strokes disappear 40 seconds after they are drawn." />
+<title>1分で消えるノート</title>
+<meta name="description" content="Black note app: white Apple Pencil strokes disappear one minute after they are drawn." />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -29,7 +29,7 @@
   var strokes=[];           // {born:Number, points:[{x,y,w}]}  x,y normalized 0..1
   var active=null;          // stroke being drawn
   var activeId=null;
-  var LIFE=40000;           // 40 seconds
+  var LIFE=60000;           // 1 minute
   var FADE=3000;            // fade out during the last 3 seconds
   var W=0,H=0;
 
@@ -112,11 +112,11 @@
     var step=32;
     ctx.lineWidth=1;
     for(var x=step;x<W;x+=step){
-      ctx.strokeStyle=(Math.round(x/step)%5===0)?'rgba(255,255,255,0.13)':'rgba(255,255,255,0.06)';
+      ctx.strokeStyle=(Math.round(x/step)%5===0)?'rgba(255,255,255,0.20)':'rgba(255,255,255,0.11)';
       ctx.beginPath();ctx.moveTo(x+0.5,0);ctx.lineTo(x+0.5,H);ctx.stroke();
     }
     for(var y=step;y<H;y+=step){
-      ctx.strokeStyle=(Math.round(y/step)%5===0)?'rgba(255,255,255,0.13)':'rgba(255,255,255,0.06)';
+      ctx.strokeStyle=(Math.round(y/step)%5===0)?'rgba(255,255,255,0.20)':'rgba(255,255,255,0.11)';
       ctx.beginPath();ctx.moveTo(0,y+0.5);ctx.lineTo(W,y+0.5);ctx.stroke();
     }
   }
