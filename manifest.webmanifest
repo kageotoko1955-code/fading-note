@@ -1,7 +1,7 @@
 {
-  "name": "1分で消えるノート",
+  "name": "40秒で消えるノート",
   "short_name": "消えるノート",
-  "description": "White Apple Pencil strokes on black, each disappearing after one minute",
+  "description": "White Apple Pencil strokes on black, each disappearing after 40 seconds",
   "lang": "ja",
   "start_url": ".",
   "scope": ".",
