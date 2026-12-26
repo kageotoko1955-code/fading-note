@@ -1,2 +1,10 @@
-# fading-note
-Black note app: white Apple Pencil strokes disappear after one minute
+# 1分で消えるノート
+
+A minimal note app for iPad + Apple Pencil.
+
+- Background is always black; lines are white
+- Freehand drawing with Apple Pencil (pressure-sensitive width, palm rejection)
+- Each stroke disappears one minute after it was drawn (fading out in the last 3 seconds)
+- No menus, no extra features — just the canvas
+- Responsive full-screen layout for iPad 12.9" Split View / Slide Over multitasking; strokes rescale with the window
+- Installable PWA: open the GitHub Pages site in Safari and Add to Home Screen
