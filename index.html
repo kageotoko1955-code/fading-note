@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>1分で消えるノート</title>
-<meta name="description" content="Black note app: white Apple Pencil strokes disappear one minute after they are drawn." />
+<title>40秒で消えるノート</title>
+<meta name="description" content="Black note app: white Apple Pencil strokes disappear 40 seconds after they are drawn." />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <style>
   html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
-  #note{position:fixed;inset:0;width:100%;height:100%;display:block;background:#000;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #note{position:fixed;inset:0;width:100%;height:100%;display:block;background:#000;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;caret-color:transparent;outline:none}
 </style>
 </head>
 <body>
@@ -28,7 +28,7 @@
   var strokes=[];           // {born:Number, points:[{x,y,w}]}  x,y normalized 0..1
   var active=null;          // stroke being drawn
   var activeId=null;
-  var LIFE=60000;           // 1 minute
+  var LIFE=40000;           // 40 seconds
   var FADE=3000;            // fade out during the last 3 seconds
   var W=0,H=0;
 
@@ -78,6 +78,10 @@
   canvas.addEventListener('pointerup',endStroke);
   canvas.addEventListener('pointercancel',endStroke);
   document.addEventListener('gesturestart',function(e){e.preventDefault();});
+  // no selection / copy callout while writing
+  ['contextmenu','selectstart','dragstart'].forEach(function(type){
+    document.addEventListener(type,function(e){e.preventDefault();},{passive:false});
+  });
 
   function drawStroke(s,now){
     var age=now-s.born;
@@ -102,10 +106,23 @@
     return true;
   }
 
+  function drawGrid(){
+    var step=32;
+    ctx.lineWidth=1;
+    for(var x=step;x<W;x+=step){
+      ctx.strokeStyle=(Math.round(x/step)%5===0)?'rgba(255,255,255,0.13)':'rgba(255,255,255,0.06)';
+      ctx.beginPath();ctx.moveTo(x+0.5,0);ctx.lineTo(x+0.5,H);ctx.stroke();
+    }
+    for(var y=step;y<H;y+=step){
+      ctx.strokeStyle=(Math.round(y/step)%5===0)?'rgba(255,255,255,0.13)':'rgba(255,255,255,0.06)';
+      ctx.beginPath();ctx.moveTo(0,y+0.5);ctx.lineTo(W,y+0.5);ctx.stroke();
+    }
+  }
   function frame(){
     var now=Date.now();
     ctx.fillStyle='#000';
     ctx.fillRect(0,0,W,H);
+    drawGrid();
     strokes=strokes.filter(function(s){return drawStroke(s,now);});
     requestAnimationFrame(frame);
   }
