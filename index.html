@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>1分で消えるノート</title>
-<!-- pen-fix v4 -->
+<!-- pen-fix v5 -->
 <meta name="description" content="Black note app: white Apple Pencil strokes disappear one minute after they are drawn." />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
@@ -36,7 +36,9 @@
 
   function resize(){
     var dpr=Math.min(window.devicePixelRatio||1,3);
-    W=window.innerWidth; H=window.innerHeight;
+    var vv=window.visualViewport;
+    W=vv?vv.width:window.innerWidth;
+    H=vv?vv.height:window.innerHeight;
     canvas.width=Math.round(W*dpr);
     canvas.height=Math.round(H*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -44,9 +46,16 @@
   }
   window.addEventListener('resize',resize);
   window.addEventListener('orientationchange',function(){setTimeout(resize,50);});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',resize);
+    window.visualViewport.addEventListener('scroll',resize);
+  }
   resize();
 
-  function pos(e){return {x:e.clientX/W, y:e.clientY/H};}
+  function pos(e){
+    var r=canvas.getBoundingClientRect();
+    return {x:(e.clientX-r.left)/r.width, y:(e.clientY-r.top)/r.height};
+  }
   function widthFor(e){
     var p=(e.pointerType==='pen'&&e.pressure>0)?e.pressure:0.5;
     return 1.6+p*4.2;
@@ -93,14 +102,10 @@
   ['contextmenu','selectstart','dragstart'].forEach(function(type){
     document.addEventListener(type,function(e){e.preventDefault();},{passive:false});
   });
-  // Finger/palm touches are swallowed (no selection, loupe or callout),
-  // but stylus touches pass through so the Pencil is never disturbed.
+  // All touches are swallowed so iOS shows no selection, loupe or callout.
+  // The pen still draws through Pointer Events.
   ['touchstart','touchmove','touchend'].forEach(function(type){
-    document.addEventListener(type,function(e){
-      var t=e.changedTouches&&e.changedTouches[0];
-      if(t&&t.touchType==='stylus')return;
-      e.preventDefault();
-    },{passive:false});
+    document.addEventListener(type,function(e){e.preventDefault();},{passive:false});
   });
 
   function drawStroke(s,now){
