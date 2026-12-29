@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>1分で消えるノート</title>
+<!-- pen-fix v4 -->
 <meta name="description" content="Black note app: white Apple Pencil strokes disappear one minute after they are drawn." />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
@@ -54,8 +55,8 @@
   canvas.addEventListener('pointerdown',function(e){
     e.preventDefault();
     if(e.pointerType==='touch')return;          // palm rejection: Pencil / mouse only
-    if(activeId!==null)return;
-    e.preventDefault();
+    // Always start: if a previous stroke missed its pointerup (gesture,
+    // multitasking switch), a stuck activeId must not swallow this stroke.
     try{canvas.setPointerCapture(e.pointerId);}catch(err){}
     activeId=e.pointerId;
     var p=pos(e); p.w=widthFor(e);
@@ -66,9 +67,13 @@
   canvas.addEventListener('pointermove',function(e){
     e.preventDefault();
     if(!active||e.pointerId!==activeId)return;
+    if(e.buttons===0){active=null;activeId=null;return;}
     var events=(e.getCoalescedEvents?e.getCoalescedEvents():[e]);
     for(var i=0;i<events.length;i++){
       var p=pos(events[i]); p.w=widthFor(events[i]);
+      var last=active.points[active.points.length-1];
+      var dx=(p.x-last.x)*W, dy=(p.y-last.y)*H;
+      if(dx*dx+dy*dy<1.2)continue;
       active.points.push(p);
     }
   });
@@ -79,10 +84,23 @@
   }
   canvas.addEventListener('pointerup',endStroke);
   canvas.addEventListener('pointercancel',endStroke);
+  canvas.addEventListener('lostpointercapture',endStroke);
+  function resetActive(){active=null;activeId=null;}
+  window.addEventListener('blur',resetActive);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)resetActive();});
   document.addEventListener('gesturestart',function(e){e.preventDefault();});
   // no selection / copy callout while writing
-  ['contextmenu','selectstart','dragstart','touchstart','touchmove','touchend'].forEach(function(type){
+  ['contextmenu','selectstart','dragstart'].forEach(function(type){
     document.addEventListener(type,function(e){e.preventDefault();},{passive:false});
+  });
+  // Finger/palm touches are swallowed (no selection, loupe or callout),
+  // but stylus touches pass through so the Pencil is never disturbed.
+  ['touchstart','touchmove','touchend'].forEach(function(type){
+    document.addEventListener(type,function(e){
+      var t=e.changedTouches&&e.changedTouches[0];
+      if(t&&t.touchType==='stylus')return;
+      e.preventDefault();
+    },{passive:false});
   });
 
   function drawStroke(s,now){
